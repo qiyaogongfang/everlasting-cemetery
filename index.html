@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>永无尽头的墓园 · The Everlasting Cemetery</title>
+<meta name="description" content="一座没有尽头的数字墓园。任何人选一个坐标，留下一座碑。碑会一直存在，只因被记得而保持完整。">
+<meta property="og:title" content="永无尽头的墓园 · The Everlasting Cemetery">
+<meta property="og:description" content="任何人选一个坐标，留下一座碑。碑会一直存在，只因被记得而保持完整。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0a0f14; --bg-2:#0d141a;
+    --ink:#e9eff2; --ink-2:#a8bbc5; --ink-3:#7d919b;
+    --line:rgba(168,196,208,.16); --line-soft:rgba(168,196,208,.08);
+    --stone:#8fa4ae; --stone-edge:#b7c9d2;
+    --accent:#cfdee6; --on-accent:#0a0f14; --accent-hover:#e2edf2;
+    --glow:rgba(168,196,208,.10); --fog:rgba(168,196,208,.16);
+    --pill:rgba(168,196,208,.12); --line-hover:rgba(168,196,208,.34);
+    --link-line:rgba(168,196,208,.22); --link-line-hover:rgba(168,196,208,.5);
+    --bg-deep:#080c10; --bg-mid:#0b1218;
+    --font-sans:"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei","Segoe UI",sans-serif;
+    --font-serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",serif;
+    --fs-xs:12px; --fs-s:14px; --fs-m:16px; --fs-l:20px; --fs-xl:28px; --fs-2xl:40px; --fs-3xl:56px; --fs-hero:48px;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:96px;
+    --r:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+  body{
+    font-family:var(--font-sans);font-size:var(--fs-m);line-height:1.75;
+    -webkit-font-smoothing:antialiased;line-break:strict;overflow-wrap:anywhere;
+    min-height:100vh;display:flex;flex-direction:column;
+    background:
+      radial-gradient(120% 60% at 78% -10%, var(--glow), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
+  }
+  a{color:inherit}
+  .wrap{width:min(1080px,92vw);margin:0 auto}
+
+  /* header */
+  header{padding:var(--sp-5) 0}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4)}
+  .brand{display:flex;align-items:center;gap:var(--sp-3);text-decoration:none;color:var(--ink-2);font-size:var(--fs-s);letter-spacing:.04em}
+  .brand svg{display:block}
+  .lang{display:flex;gap:2px;border:1px solid var(--line);border-radius:var(--r);padding:2px}
+  .lang button{
+    appearance:none;border:0;background:transparent;color:var(--ink-3);
+    font:inherit;font-size:var(--fs-xs);letter-spacing:.06em;
+    padding:8px 12px;min-height:32px;cursor:pointer;border-radius:2px;
+  }
+  .lang button[aria-pressed="true"]{background:var(--pill);color:var(--ink)}
+  .lang button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* hero */
+  main{flex:1;display:flex;align-items:center}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:var(--sp-8);align-items:center;padding:var(--sp-7) 0 var(--sp-9)}
+  h1{
+    margin:0 0 var(--sp-4);font-size:var(--fs-hero);line-height:1.18;font-weight:500;
+    letter-spacing:.01em;text-wrap:balance;
+  }
+  h1 span{display:block;color:var(--ink-3);font-size:var(--fs-l);font-weight:400;letter-spacing:.16em;margin-top:var(--sp-3)}
+  .fact{max-width:30em;margin:0 0 var(--sp-6);color:var(--ink-2);font-size:var(--fs-m)}
+  .actions{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;padding:0 var(--sp-5);border-radius:var(--r);
+    font-size:var(--fs-s);letter-spacing:.04em;text-decoration:none;
+    border:1px solid transparent;transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .btn-primary{background:var(--accent);color:var(--on-accent);font-weight:600}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost{border-color:var(--line);color:var(--ink-2)}
+  .btn-ghost:hover{border-color:var(--line-hover);color:var(--ink)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* 签名元素：碑 */
+  .stonepane{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:300px}
+  .stonepane svg{width:100%;max-width:260px;height:auto;display:block}
+  .fog{
+    position:absolute;left:0;right:0;bottom:-6%;height:46%;
+    background:radial-gradient(60% 100% at 50% 100%, var(--fog), transparent 72%);
+    filter:blur(6px);pointer-events:none;
+  }
+
+  /* rules */
+  .rules{border-top:1px solid var(--line);padding:var(--sp-7) 0 var(--sp-8)}
+  .rules-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-6)}
+  .rule b{display:block;font-size:var(--fs-s);letter-spacing:.08em;color:var(--ink);margin-bottom:var(--sp-2);font-weight:600}
+  .rule p{margin:0;color:var(--ink-3);font-size:var(--fs-s);line-height:1.8;max-width:26em}
+  .note{margin-top:var(--sp-6);color:var(--ink-3);font-size:var(--fs-xs);letter-spacing:.02em}
+
+  /* footer */
+  footer{border-top:1px solid var(--line-soft);padding:var(--sp-5) 0 var(--sp-6)}
+  .foot{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);align-items:center;justify-content:space-between;color:var(--ink-3);font-size:var(--fs-xs);letter-spacing:.04em}
+  .foot a{text-decoration:none;border-bottom:1px solid var(--link-line);padding-bottom:1px}
+  .foot a:hover{color:var(--ink);border-color:var(--link-line-hover)}
+  .foot svg{vertical-align:-3px;margin-right:8px}
+
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr;gap:var(--sp-6);padding:var(--sp-5) 0 var(--sp-8)}
+    .stonepane{order:-1;min-height:200px}
+    .stonepane svg{max-width:150px}
+    h1{font-size:32px}
+    .rules-inner{grid-template-columns:1fr;gap:var(--sp-5)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./">
+      <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden="true">
+        <path d="M2 23V10.5C2 4.7 5.1 1 9 1s7 3.7 7 9.5V23" fill="none" stroke="#8fa4ae" stroke-width="1.4"/>
+      </svg>
+      <span data-zh="永无尽头的墓园" data-en="The Everlasting Cemetery">永无尽头的墓园</span>
+    </a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>
+          永无尽头的墓园
+          <span data-zh="THE EVERLASTING CEMETERY" data-en="永无尽头的墓园">THE EVERLASTING CEMETERY</span>
+        </h1>
+        <p class="fact" data-zh="任何人选一个坐标，留下一座碑，写一段不超过两百字的墓志铭。碑不会消失，只因被记得而保持完整。"
+           data-en="Choose a coordinate, leave a stone, write an inscription of no more than two hundred characters. A stone never disappears; it stays whole only by being remembered.">
+          任何人选一个坐标，留下一座碑，写一段不超过两百字的墓志铭。碑不会消失，只因被记得而保持完整。
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://cemetery.71lab.net/" data-zh="进入墓园" data-en="Enter the cemetery">进入墓园</a>
+          <a class="btn btn-ghost" href="#rules" data-zh="阅读规则" data-en="Read the rules">阅读规则</a>
+        </div>
+      </div>
+
+      <div class="stonepane" aria-hidden="true">
+        <svg viewBox="0 0 200 260">
+          <defs>
+            <linearGradient id="st" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9fb3bd"/>
+              <stop offset="1" stop-color="#5d6f79"/>
+            </linearGradient>
+          </defs>
+          <path d="M40 258V110C40 51 66 18 100 18s60 33 60 92v148z" fill="url(#st)" stroke="#b7c9d2" stroke-width="1.2"/>
+          <path d="M62 150h76M62 186h56M62 222h66" stroke="rgba(12,20,26,.45)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M100 96v34M84 112h32" stroke="rgba(12,20,26,.35)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="fog"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="rules" id="rules">
+  <div class="wrap">
+    <div class="rules-inner">
+      <div class="rule">
+        <b data-zh="一人一碑" data-en="One stone per person">一人一碑</b>
+        <p data-zh="每个网络来源只能立一座碑，残碑也算。" data-en="One stone per network source — a weathered stone still counts.">每个网络来源只能立一座碑，残碑也算。</p>
+      </div>
+      <div class="rule">
+        <b data-zh="七日风化" data-en="Seven days of silence">七日风化</b>
+        <p data-zh="连续七天既没有擦亮、也没有收到花，碑化为残碑，铭文只余零星字迹。"
+           data-en="Seven days with neither a polish nor a flower, and the stone weathers: only scattered characters remain.">连续七天既没有擦亮、也没有收到花，碑化为残碑，铭文只余零星字迹。</p>
+      </div>
+      <div class="rule">
+        <b data-zh="重新完整" data-en="Made whole again">重新完整</b>
+        <p data-zh="连续擦亮七天，或累计收到七朵花，残碑可以重新完整。"
+           data-en="Seven consecutive days of polish, or seven flowers in all, and it becomes whole again.">连续擦亮七天，或累计收到七朵花，残碑可以重新完整。</p>
+      </div>
+    </div>
+    <p class="note" data-zh="这座墓园运行在 Cloudflare 上。本仓库只有这一个入口页，服务端不开源。"
+       data-en="This cemetery runs on Cloudflare. This repository holds only this entry page; the server is not open source.">
+      这座墓园运行在 Cloudflare 上。本仓库只有这一个入口页，服务端不开源。
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>
+      <svg width="12" height="16" viewBox="0 0 18 24" aria-hidden="true"><path d="M2 23V10.5C2 4.7 5.1 1 9 1s7 3.7 7 9.5V23" fill="none" stroke="#7d919b" stroke-width="1.4"/></svg>
+      <span data-zh="永无尽头的墓园 · 71 Lab" data-en="The Everlasting Cemetery · 71 Lab">永无尽头的墓园 · 71 Lab</span>
+    </span>
+    <span>
+      <a href="https://cemetery.71lab.net/" data-zh="cemetery.71lab.net" data-en="cemetery.71lab.net">cemetery.71lab.net</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('ec_lang'); } catch (e) {}
+    var lang = saved === 'en' ? 'en' : 'zh';
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'en' || q === 'zh') lang = q;
+    } catch (e) {}
+
+    function apply(next) {
+      lang = next;
+      var en = next === 'en';
+      root.lang = en ? 'en' : 'zh-CN';
+      document.body.setAttribute('data-lang', next);
+      var nodes = document.querySelectorAll('[data-zh][data-en]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].textContent = nodes[i].getAttribute(en ? 'data-en' : 'data-zh');
+      }
+      var btns = document.querySelectorAll('.lang button');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute('aria-pressed', String(btns[j].getAttribute('data-lang') === next));
+      }
+      try { localStorage.setItem('ec_lang', next); } catch (e) {}
+    }
+
+    document.querySelector('.lang').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-lang]');
+      if (btn) apply(btn.getAttribute('data-lang'));
+    });
+
+    apply(lang);
+  })();
+</script>
+</body>
+</html>
