@@ -4,7 +4,7 @@
 
 A digital cemetery without an end. Choose a coordinate, leave one stone, write an inscription of no more than two hundred characters.
 
-线上 · Live：<https://cemetery.71lab.net>
+**线上 · Live:** [cemetery.71lab.net](https://cemetery.71lab.net/) — 一座没有尽头的数字墓园 · a digital cemetery with no end
 
 ---
 
